@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para el amor de mi vida</title>
+
+<style>
+body{
+    margin:0;
+    background:#5a3d8c;
+    font-family:"Georgia", serif;
+    overflow:hidden;
+}
+
+.container{
+    position:absolute;
+    left:40px;
+    top:60px;
+    width:42%;
+    color:#f5e9ff;
+}
+
+h1{
+    font-size:22px;
+    font-weight:normal;
+}
+
+p{
+    font-size:18px;
+    line-height:1.6;
+}
+
+#time{
+    margin-top:40px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+canvas{
+    position:absolute;
+    right:0;
+    top:0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Para el amor de mi vida:</h1>
+
+<p>
+No me arrepiento de haberte esperado ese día bajo la lluvia, fuiste una persona que llegó a mi vida sin mayor esfuerzo por así decirlo, pero lograste cambiar en mí varias cosas por las cuales te estoy agradecido. Te amo y a pesar de mis errores nunca dejaré de amarte porque eres alguien que para mí representa todo lo que quiero en esta vida.
+</p>
+
+<div id="time"></div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+// 💗 función corazón
+function heart(x,y,size,color){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size,size);
+    ctx.beginPath();
+    ctx.moveTo(0,-2);
+    ctx.bezierCurveTo(-2,-4,-6,-1,0,4);
+    ctx.bezierCurveTo(6,-1,2,-4,0,-2);
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+    ctx.restore();
+}
+
+// 🌳 COPA DEL ÁRBOL (FORMA NUBE COMPLETA)
+const innerHearts = [];
+const COLORS = ["#ff4d6d","#ff758f","#ffa8c2","#ffd6e0"];
+
+function generateTreeHearts(){
+    innerHearts.length = 0;
+
+    const R = 300; // tamaño de la copa
+
+    for(let i=0;i<30000;i++){
+        let x,y;
+        do{
+            x = Math.random()*R*2 - R;
+            y = Math.random()*R*2 - R;
+
+            // nube completa, redondeada abajo
+       } while (
+    Math.pow(
+        x*x + (y*1.15)*(y*1.15),
+        0.5
+    ) > R * (0.9 + Math.random()*0.12)
+);
+        innerHearts.push({
+            x,
+            y,
+            size: Math.random()*0.35 + 0.25,
+            color: COLORS[Math.floor(Math.random()*COLORS.length)]
+        });
+    }
+}
+
+// 🌸 corazones de fondo
+const petals=[];
+for(let i=0;i<35;i++){
+    petals.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        s:Math.random()*0.45+0.35,
+        v:Math.random()*0.45+0.3
+    });
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const trunkX = canvas.width - 320;
+    const trunkY = canvas.height - 220;
+
+    // tronco (intacto)
+    ctx.fillStyle="#5b3a29";
+    ctx.fillRect(trunkX, trunkY, 56, 200);
+
+    // copa justo encima del tronco (sin separación excesiva)
+    const cx = trunkX + 28;
+    const cy = trunkY - 250;
+
+    if(innerHearts.length === 0){
+        generateTreeHearts();
+    }
+
+    // copa del árbol
+    innerHearts.forEach(h=>{
+        heart(cx + h.x, cy + h.y, h.size, h.color);
+    });
+
+    // corazones de fondo
+    petals.forEach(p=>{
+        heart(p.x,p.y,p.s,"#ff8fab");
+        p.y += p.v;
+        if(p.y > canvas.height){
+            p.y = -20;
+            p.x = Math.random()*canvas.width;
+        }
+    });
+
+    requestAnimationFrame(draw);
+}
+draw();
+
+// ⏳ CONTADOR
+const startDate = new Date("2023-06-20T00:00:00");
+
+function updateTime(){
+    const now = new Date();
+    let diff = Math.floor((now - startDate)/1000);
+
+    const days = Math.floor(diff/86400);
+    diff %= 86400;
+    const hours = Math.floor(diff/3600);
+    diff %= 3600;
+    const minutes = Math.floor(diff/60);
+    const seconds = diff % 60;
+
+    document.getElementById("time").innerHTML =
+    `Mi amor por ti comenzó hace…<br>
+    ${days} días ${hours} horas ${minutes} minutos ${seconds} segundos`;
+}
+setInterval(updateTime,1000);
+updateTime();
+</script>
+
+</body>
+</html>
